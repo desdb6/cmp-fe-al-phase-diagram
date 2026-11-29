@@ -104,7 +104,7 @@ SCF_SETTINGS_HIGH = QESettings(
     calc_type='scf',
     ecutwfc=134,
     ecutrho=1200,
-    kmesh=(9, 9, 9)
+    kmesh=(11, 11, 11)
 )
 
 SCF_SETTINGS_LOW = QESettings(
@@ -125,7 +125,7 @@ VC_RELAX_SETTINGS_HIGH = QESettings(
     calc_type='vc-relax',
     ecutwfc=134,
     ecutrho=1200,
-    kmesh=(9, 9, 9),
+    kmesh=(11, 11, 11),
     target_press=0,
     forc_conv_thr=5e-4
 )
@@ -161,12 +161,12 @@ class EoSfit:
         output_path,
         **read_kwargs,
     ):
+        Path(output_path).mkdir(parents=True, exist_ok=True)
         self.V = volumes   # A^3
         self.E = energies   # Ry
         self.output_path = output_path
         self.fit()
         self.write_results()
-        self.plot()
 
     def fit(self, eos=("birchmurnaghan", "murnaghan", "vinet")):
         """Return a DataFrame with V0, E0, B0 for each EOS form."""
@@ -185,29 +185,50 @@ class EoSfit:
 
     def write_results(self):
         """Write a csv file with the results of the fit."""
-        self.results.to_csv(self.output_path + "/eos_results.csv", index=False)
+        self.results.to_csv(self.output_path / "eos_results.csv", index=False)
 
-    def plot(self, eos="birchmurnaghan"):
-        """Plot data and fit with correct axis labels (A^3, Ry)."""
+    def plot(self, eos="birchmurnaghan", ax=None, formation_energy=None, legend=True):
+        """Plot data and fit. Draws on `ax` if given, otherwise makes and saves its own figure."""
+        translation_dict = {
+            "birchmurnaghan": "Third order Birch-Murnaghan fit",
+            "murnaghan": "Murnaghan fit",
+            "vinet": "Vinet fit",
+        }
+        RED = "#cc0101"
+        BLUE = "#0084FF"
+
         e = EquationOfState(self.V, self.E, eos=eos)
         e.fit()
         _, e0, v0, B, x, y, v, en = e.getplotdata()  # B is in Ry/A^3 here
 
-        fig, ax = plt.subplots()
-        ax.plot(v, en, "o", label="data")
-        ax.plot(x, y, "-", label=eos)
-        ax.set_xlabel(r"Volume (Å$^3$)")
-        ax.set_ylabel("Energy (Ry)")
-        ax.legend()
-        ax.grid(alpha=0.5)
-        ax.set_title(
-            rf"$V_0$ = {v0:.2f} Å$^3$,  $E_0$ = {e0:.2f} Ry,  "
-            rf"$B_0$ = {B * RY_PER_ANG3_TO_KBAR_CONV:.2f} kbar",
-            fontsize=8,
-        )
+        standalone = ax is None
+        if standalone:
+            fig, ax = plt.subplots(figsize=(4, 2.5))
+        else:
+            fig = ax.figure
 
-        fig.savefig(self.output_path + "/eos_plot.png", dpi=200, bbox_inches="tight")
-        return fig, ax
+        ax.scatter(v, en * RY_TO_MEV_CONV, color=BLUE, zorder=2, label="Datapoints")
+        ax.plot(x, y * RY_TO_MEV_CONV, color=RED, zorder=1, linestyle="-", label=translation_dict[eos])
+        ax.set_xlabel(r"Volume (Å$^3$)")
+        ax.set_ylabel("Energy (meV)")   # the data is multiplied by RY_TO_MEV_CONV
+        if legend:
+            ax.legend(loc="upper left", fontsize=8)
+        ax.grid(alpha=0.5)
+        if formation_energy is None:
+            ax.set_title(
+                rf"$V_0$ = {v0:.2f} Å$^3$,  $E_0$ = {e0 * RY_TO_MEV_CONV:.2f} meV,  $B_0$ = {B * RY_PER_ANG3_TO_KBAR_CONV / 10:.2f} GPa",
+                fontsize=8,
+            )
+        else:
+            ax.set_title(
+                rf"$V_0$ = {v0:.2f} Å$^3$,  $E_f$ = {formation_energy:.2f} meV,  $B_0$ = {B * RY_PER_ANG3_TO_KBAR_CONV / 10:.2f} GPa",
+                fontsize=8,
+            )
+
+        if standalone:
+            fig.savefig(Path(self.output_path) / "eos_plot.png", dpi=200, bbox_inches="tight")
+            return fig, ax
+        return ax
         
 def parse_qe_settings(structure: Atoms, settings: QESettings, calc_dir: str) -> Espresso:
     """

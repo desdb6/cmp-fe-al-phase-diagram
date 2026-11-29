@@ -20,6 +20,55 @@ GRAY = "#4D4D4D"
 
 RY_TO_MEV = 13_605.693
 
+# Space groups that are mangled in the CSV (check these against your CIFs)
+SG_FIXES = {
+    "P4/2mc": "P4_2mc",
+    "P-42/1m": "P-42_1m",
+}
+
+def format_formula(formula):
+    """Fe23Al4 -> $\\mathrm{Fe_{23}Al_{4}}$; leaves things like 'bcc-Fe' alone."""
+    if not re.fullmatch(r"([A-Z][a-z]?\d*)+", formula):
+        return formula
+    parts = re.findall(r"([A-Z][a-z]?)(\d*)", formula)
+    s = "".join(f"{el}_{{{n}}}" if n else el for el, n in parts)
+    return rf"$\mathrm{{{s}}}$"
+
+def format_space_group(sg):
+    """Hermann-Mauguin symbol -> mathtext, e.g. 'Fm-3m (D03)' -> $Fm\\bar{3}m$ $(D0_3)$"""
+    if sg is None or pd.isna(sg) or str(sg).strip() in ("", "None"):
+        return None
+
+    sg = str(sg).strip()
+
+    # Split off an optional trailing tag such as "(D03)" or "(L1_2)"
+    m = re.fullmatch(r"(.*?)\s*(?:\(([^)]*)\))?", sg)
+    symbol, tag = m.group(1), m.group(2)
+
+    symbol = SG_FIXES.get(symbol, symbol)
+    symbol = re.sub(r"_(?=[A-Za-z])", "/", symbol)   # "C2_m" -> "C2/m" (slash lost in filenames)
+    symbol = re.sub(r"_(\d)", r"_{\1}", symbol)      # screw axes: P4_2/mmc -> P4_{2}/mmc
+    symbol = re.sub(r"-(\d)", r"\\bar{\1}", symbol)  # inversion axes: -3 -> \bar{3}
+
+    out = f"${symbol}$"
+
+    if tag:
+        tag = re.sub(r"^D0(\d)$", r"D0_\1", tag)     # D03 -> D0_3
+        tag = re.sub(r"_(\d)", r"_{\1}", tag)        # L1_2 -> L1_{2}
+        out += f" $({tag})$"
+
+    return out
+
+def make_box(row, formula_size=8, sg_size=6):
+    formula = format_formula(str(row["Chemical formula"]))
+    sg = format_space_group(row["Space group"])
+
+    children = [TextArea(formula, textprops=dict(fontsize=formula_size))]
+    if sg:
+        children.append(TextArea(sg, textprops=dict(fontsize=sg_size, color="dimgray")))
+
+    return HPacker(children=children, align="baseline", pad=0, sep=3)
+
 def place_labels(fig, ax, df, make_box, hull, legend=None,
                  obstacle_df=None, point_pad=5, line_pad=3,
                  box_pad=3, gap=6, max_vertical_steps=8):
@@ -274,16 +323,6 @@ def phase_diagram(labels="near hull and lowest", show_extra=False, near_hull_mev
     styles = [("Chemical formula", 9, "black"), ("Space group", 7, "black")]
     if show_extra:
         styles.append(("Additional label", 6, "gray"))
-
-    def make_box(row):
-        parts = [TextArea(str(row[col]), textprops=dict(fontsize=fs, color=color))
-                 for col, fs, color in styles if pd.notna(row[col])]
-        if not parts:
-            return None
-        rows = [HPacker(children=parts, align="baseline", pad=0, sep=2)]
-        if show_extra and pd.notna(row.get("Date")):
-            rows.append(TextArea(str(row["Date"]), textprops=dict(fontsize=6, color="gray")))
-        return VPacker(children=rows, align="left", pad=0, sep=1)
 
     label_df = df
 

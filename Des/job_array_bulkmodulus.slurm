@@ -14,10 +14,11 @@
 # Usage (normally via submit_pressures.sh):
 #   sbatch --array=0-$((N-1)) relax_pressures.sh CIF P_MAX [N_POINTS=8] [SETTINGS=low] [BULK_MODULUS_GPA]
 
-CIF="$1"; P_MAX="$2"
+CIF="$1"; P_MAX="${2:-100}"
 N_POINTS="${3:-8}"
 SETTINGS="${4:-low}"
 BULK_MODULUS="$5"
+TYPE="${6:-pressure}"
 
 if [ -z "$CIF" ] || [ -z "$P_MAX" ]; then
     echo "Usage: $0 CIF P_MAX [N_POINTS=8] [SETTINGS=low] [BULK_MODULUS_GPA]" >&2
@@ -52,4 +53,5 @@ python hpc_run_one_bulkmodulus.py \
     --p_max "$P_MAX" --n_points "$N_POINTS" \
     --index "$SLURM_ARRAY_TASK_ID" \
     --settings "$SETTINGS" \
+    --type "$TYPE" \
     "${EXTRA[@]}"

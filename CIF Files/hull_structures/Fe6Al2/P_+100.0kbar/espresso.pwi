@@ -1,0 +1,63 @@
+&CONTROL
+   calculation      = 'vc-relax'
+   verbosity        = 'low'
+   tstress          = .true.
+   tprnfor          = .true.
+   etot_conv_thr    = 1e-05
+   forc_conv_thr    = 0.0005
+   disk_io          = 'nowf'
+   pseudo_dir       = '/scratch/antwerpen/213/vsc21312/Pseudopotentials'
+/
+&SYSTEM
+   ecutwfc          = 120.0
+   ecutrho          = 800.0
+   occupations      = 'smearing'
+   degauss          = 0.02
+   smearing         = 'mv'
+   nspin            = 2
+   starting_magnetization(1) = 0.0
+   starting_magnetization(2) = 0.2
+   ntyp             = 2
+   nat              = 8
+   ibrav            = 0
+/
+&ELECTRONS
+   electron_maxstep = 200
+   conv_thr         = 1e-08
+   mixing_beta      = 0.3
+/
+&IONS
+   ion_dynamics     = 'bfgs'
+/
+&CELL
+   cell_dynamics    = 'bfgs'
+   press            = 100.0
+   press_conv_thr   = 0.5
+   cell_dofree      = 'all'
+/
+&FCP
+/
+&RISM
+/
+ATOMIC_SPECIES
+Al  26.9815385 Al.us.pbe.z_3.ld1.psl.v1.0.0-low
+Fe  55.845 Fe.paw.pbe.z_16.ld1.psl.v0.2.1
+
+K_POINTS automatic
+6 6 6  0 0 0
+
+CELL_PARAMETERS angstrom
+5.03598904537256 0.00000000000000 0.00000000000000
+-2.46364279714566 4.39222606808720 0.00000000000000
+-2.46364279714566 -1.50651745110394 4.12577932065010
+
+ATOMIC_POSITIONS angstrom
+Al  0.0000000000 0.0000000000 0.0000000000  
+Fe  -1.2318213984 -0.7532587254 2.0628896600  
+Fe  -1.2318213984 2.1961130337 0.0000000001  
+Al  -2.4636427969 1.4428543083 2.0628896601  
+Fe  -2.4092910720 2.8857086169 4.1257793206  
+Fe  1.2861731239 -0.7532587254 2.0628896600  
+Fe  1.2861731239 2.1961130337 0.0000000000  
+Fe  0.0543517255 1.4428543083 2.0628896600  
+
