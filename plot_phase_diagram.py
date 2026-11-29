@@ -326,48 +326,32 @@ def phase_diagram(labels="near hull and lowest", show_extra=False, near_hull_mev
 
     label_df = df
 
+    def energy_above_hull(df, e_col_df, hull):
+        hull = hull[np.argsort(hull[:, 0])]
+        hull_at_points = np.interp(df["Al fraction"], hull[:, 0], hull[:, 1])
+        return e_col_df.to_numpy() - hull_at_points
+
+    # Use ONE energy series everywhere
+    energy = spin_polarized_df["Formation energy (meV)"]
+    e_above = energy_above_hull(df, energy, hull)
+
     if labels == "hull":
-        on_hull = [
-            np.any(
-                np.isclose(x, hull[:, 0], atol=1e-9) &
-                np.isclose(y, hull[:, 1], atol=1e-12)
-            )
-            for x, y in zip(df["Al fraction"], spin_polarized_df["Formation energy (meV)"])
-        ]
-        label_df = df[on_hull]
+        label_df = df[e_above <= 1e-6]
 
     elif labels == "near_hull":
-        hull_at_points = np.interp(
-            df["Al fraction"],
-            hull[:, 0],
-            hull[:, 1]
-        )
-
-        energy_above_hull_mev = (
-            spin_polarized_df["Formation energy (meV)"].to_numpy() - hull_at_points
-        )
-
-        label_df = df[energy_above_hull_mev <= near_hull_mev]
+        label_df = df[e_above <= near_hull_mev]
 
     elif labels == "near hull and lowest":
-        # points on the convex hull
-        on_hull = np.array([
-            np.any(
-                np.isclose(x, hull[:, 0], atol=1e-9) &
-                np.isclose(y, hull[:, 1], atol=1e-12)
-            )
-            for x, y in zip(df["Al fraction"], spin_polarized_df["Formation energy (meV)"])
-        ])
+        near = e_above <= near_hull_mev          # includes on-hull (e_above ~ 0)
 
-        # lowest-energy point for every chemical formula
-        # (covers different cell sizes at the same Al fraction)
-        lowest_idx = df.groupby("Chemical formula")["Formation energy (meV)"].idxmin()
-        lowest = df.index.isin(lowest_idx)
+        # lowest-energy point per formula (ties kept)
+        lowest = (energy == energy.groupby(df["Chemical formula"]).transform("min")).to_numpy()
 
-        # always label the reference structures
         is_ref = df["Space group"].astype(str).str.contains(r"D03|L1_2", na=False).to_numpy()
 
-        label_df = df[on_hull | lowest | is_ref]
+        label_df = df[near | lowest | is_ref]
+        print(f"Near-hull: {near.sum()}, lowest per formula: {lowest.sum()}, "
+            f"refs: {is_ref.sum()}, total labelled: {len(label_df)}")
 
     elif labels != "all":
         raise ValueError("labels must be 'all', 'hull', or 'near_hull'")
@@ -609,7 +593,7 @@ def energy_mag_plot():
     for fraction, ax in zip(fractions, axes):
         df = df_all[np.isclose(df_all["Al fraction"], fraction, atol=1e-3)]
         df = df[df["Magnetisation (muB/cell)"].notna()]
-        
+
         e = df["Formation energy (Ry)"] * RY_TO_MEV
         energy_above_min = e - e.min()
         mag_per_Fe = df["Magnetisation (muB/cell)"] / df["n_Fe"]
@@ -644,4 +628,4 @@ def energy_mag_plot():
     plt.show()
 
 if __name__ == "__main__":
-    energy_mag_plot()
+    phase_diagram_ce()
