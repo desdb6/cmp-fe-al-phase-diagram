@@ -187,8 +187,10 @@ class EoSfit:
         """Write a csv file with the results of the fit."""
         self.results.to_csv(self.output_path / "eos_results.csv", index=False)
 
-    def plot(self, eos="birchmurnaghan", ax=None, formation_energy=None, legend=True):
-        """Plot data and fit. Draws on `ax` if given, otherwise makes and saves its own figure."""
+    def plot(self, eos="birchmurnaghan", ax=None, formation_energy=None, legend=True,
+            n_atoms=None, magnetization=None):
+        """Plot data and fit. n_atoms (int) and magnetization (muB/cell) are optional
+        and switch the title to per-atom values."""
         translation_dict = {
             "birchmurnaghan": "Third order Birch-Murnaghan fit",
             "murnaghan": "Murnaghan fit",
@@ -214,21 +216,25 @@ class EoSfit:
         if legend:
             ax.legend(loc="upper left", fontsize=8)
         ax.grid(alpha=0.5)
-        if formation_energy is None:
-            ax.set_title(
-                rf"$V_0$ = {v0:.2f} Å$^3$,  $E_0$ = {e0 * RY_TO_MEV_CONV:.2f} meV,  $B_0$ = {B * RY_PER_ANG3_TO_KBAR_CONV / 10:.2f} GPa",
-                fontsize=8,
-            )
-        else:
-            ax.set_title(
-                rf"$V_0$ = {v0:.2f} Å$^3$,  $E_f$ = {formation_energy:.2f} meV,  $B_0$ = {B * RY_PER_ANG3_TO_KBAR_CONV / 10:.2f} GPa",
-                fontsize=8,
-            )
 
-        if standalone:
-            fig.savefig(Path(self.output_path) / "eos_plot.png", dpi=200, bbox_inches="tight")
-            return fig, ax
-        return ax
+        B_gpa = B * RY_PER_ANG3_TO_KBAR_CONV / 10
+        if n_atoms is None:
+            vol_str = rf"$V_0$ = {v0:.2f} Å$^3$/cell"
+        else:
+            vol_str = rf"$V_0$ = {v0 / n_atoms:.2f} Å$^3$/atom"
+
+        line1 = [vol_str]
+        if formation_energy is not None:
+            line1.append(rf"$E_f$ = {formation_energy:.2f} meV/atom")
+        line1.append(rf"$B_0$ = {B_gpa:.2f} GPa")
+        title = ",  ".join(line1)
+
+        if magnetization is not None:
+            if n_atoms is None:
+                title += "\n" + rf"$M$ = {magnetization:.2f} $\mu_B$/cell"
+            else:
+                title += "\n" + rf"$M$ = {magnetization / n_atoms:.2f} $\mu_B$/atom"
+        ax.set_title(title, fontsize=8)
         
 def parse_qe_settings(structure: Atoms, settings: QESettings, calc_dir: str) -> Espresso:
     """
