@@ -9,19 +9,28 @@
 #SBATCH --output=%x.%A_%a.out
 #SBATCH --mail-type=END,FAIL,TIME_LIMIT_80
 #SBATCH --mail-user=des.deborger@student.uantwerpen.be
-# NOTE: --array is set by submit_pressures.sh (0 .. N_POINTS-1)
+# NOTE: --array is set on the sbatch command line (0 .. N_POINTS-1, or 0 .. N_POINTS
+#       if the middle volume point is kept)
 
-# Usage (normally via submit_pressures.sh):
-#   sbatch --array=0-$((N-1)) relax_pressures.sh CIF P_MAX [N_POINTS=8] [SETTINGS=low] [BULK_MODULUS_GPA]
+# Usage:
+#   sbatch [--ntasks=NPOOL] --array=... job.slurm CIF P_MAX [N_POINTS=8] [SETTINGS=low] \
+#          [BULK_MODULUS_GPA] [TYPE=pressure] [NPOOL=4]
+# Use "" for BULK_MODULUS_GPA to skip it.
 
 CIF="$1"; P_MAX="${2:-100}"
 N_POINTS="${3:-8}"
 SETTINGS="${4:-low}"
 BULK_MODULUS="$5"
 TYPE="${6:-pressure}"
+NPOOL="${7:-4}"
 
 if [ -z "$CIF" ] || [ -z "$P_MAX" ]; then
-    echo "Usage: $0 CIF P_MAX [N_POINTS=8] [SETTINGS=low] [BULK_MODULUS_GPA]" >&2
+    echo "Usage: $0 CIF P_MAX [N_POINTS=8] [SETTINGS=low] [BULK_MODULUS_GPA] [TYPE=pressure] [NPOOL=4]" >&2
+    exit 1
+fi
+
+if (( SLURM_NTASKS % NPOOL != 0 )); then
+    echo "ntasks ($SLURM_NTASKS) must be a multiple of npool ($NPOOL)" >&2
     exit 1
 fi
 
@@ -36,7 +45,7 @@ source $VSC_DATA/venvs/feal/bin/activate
 export OMP_NUM_THREADS=1
 export MPLBACKEND=Agg
 export CMP_ROOT=$VSC_SCRATCH
-export PW_COMMAND="srun pw.x -nk 4"
+export PW_COMMAND="srun pw.x -nk $NPOOL"
 
 cd "$CMP_ROOT"
 
