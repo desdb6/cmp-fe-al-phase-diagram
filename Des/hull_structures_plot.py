@@ -11,20 +11,20 @@ from calculations import EoSfit
 from utils import RY_TO_MEV_CONV
 
 FOLDER_PATHS = [
+    Path(r"CIF Files\hull_structures\bccFe"),
     Path(r"CIF Files\hull_structures\Fe6Al2"),
     Path(r"CIF Files\hull_structures\Fe21Al6"),
     Path(r"CIF Files\hull_structures\Fe23Al4"),
-    Path(r"CIF Files\hull_structures\bccFe")
 ]
 
 LABELS = [
+    r"$\mathrm{Fe (BCC)}$" "\n" r"$Im\bar{3}m$",
     r"$\mathrm{Fe_6Al_2}$" "\n" r"$P4/mmm$ $(L1_2)$",
     r"$\mathrm{Fe_{21}Al_6}$" "\n" r"$C2/m$",
     r"$\mathrm{Fe_{23}Al_4}$" "\n" r"$I\bar{4}3m$",
-    r"$\mathrm{Fe}$"
 ]
 
-fig, axes = plt.subplots(2, 4, figsize=(14, 7), constrained_layout=True)
+fig, axes = plt.subplots(2, 4, figsize=(20, 7), constrained_layout=True)
 
 # VESTA images
 for folder_path, ax, label in zip(FOLDER_PATHS, axes[0, :], LABELS):
@@ -34,7 +34,7 @@ for folder_path, ax, label in zip(FOLDER_PATHS, axes[0, :], LABELS):
     ax.set_title(label)
 
 # EoS fits
-for folder_path, ax in zip(FOLDER_PATHS, axes[1, :]):
+for folder_path, ax in zip(FOLDER_PATHS[1:], axes[1, 1:]):
     data_path = folder_path / "ev_curve.csv"
     output_path = folder_path / "eos_fit"
     if not data_path.is_file():
@@ -47,7 +47,15 @@ for folder_path, ax in zip(FOLDER_PATHS, axes[1, :]):
     eos_fit = EoSfit(df["energy"], df["volume"], output_path=output_path)
     ax = eos_fit.plot(ax=ax, formation_energy=relaxed_df["formation energy"].iloc[0] * RY_TO_MEV_CONV, legend=False)
 
-axes[1, 0].legend(loc="upper left", fontsize=8)
+bccfe_path = Path(r"CIF Files\hull_structures\bccFe")
+data_path = bccfe_path / "ev_curve.csv"
+output_path = bccfe_path / "eos_fit"
+df = pd.read_csv(data_path)
+eos_fit = EoSfit(df["energy"], df["volume"], output_path=output_path)
+eos_fit.plot(ax=axes[1, 0], legend=False)
+
+axes[1, 0].legend(loc="upper right", fontsize=8)
+axes[1, 0].set_title(rf"$V_0$ = {eos_fit.results["V0"].iloc[0]/ 10:.2f} Å$^3$,  $B_0$ = {eos_fit.results["B0"].iloc[0]/ 10:.2f} GPa", fontsize=8)
 
 # Evenly spaced x ticks on the EoS panels
 for ax in axes[1, :]:

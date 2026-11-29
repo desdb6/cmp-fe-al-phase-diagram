@@ -438,7 +438,7 @@ def plot_predicted_energies():
     plt.show()
 
 def plot_eci_results():
-    """Plot the effective cluster interactions against cluster radius."""
+    """Plot the ECIs and the multiplicity-weighted ECIs against cluster radius."""
     ce = ClusterExpansion.read(r'Des/cluster_expansion/fitted_parameters.ce')
     d = ce.to_dataframe()
 
@@ -449,23 +449,37 @@ def plot_eci_results():
 
     nonzero = d[d["eci"] != 0]
     print(f"{len(nonzero)} of {len(d)} pair/triplet orbits have non-zero ECIs")
-    print(nonzero[["order", "radius", "multiplicity", "eci_mev"]]
+    print(nonzero[["order", "radius", "multiplicity", "eci_mev", "weighted_mev"]]
           .sort_values("radius").to_string(index=False))
 
-    fig, ax = plt.subplots(figsize=(8, 6))
-    for order, color, label, zorder in [(2, RED, "Pairs", 4), (3, BLUE, "Triplets", 3), (4, YELLOW, "Quadruplets", 2)]:
-        sub = d[d["order"] == order]
-        ax.scatter(sub["radius"], sub["eci_mev"], color=color, label=label, zorder=zorder, alpha=0.7)
-    ax.axhline(0, color=GRAY, lw=2, linestyle="--", zorder=1)
-    ax.set_xlabel("Cluster radius (Å)")
-    ax.set_ylabel("ECI (meV)")
-    ax.grid(alpha=0.5)
-    ax.legend()
+    orders = [(2, RED, "Pairs", 4),
+              (3, BLUE, "Triplets", 3),
+              (4, YELLOW, "Quadruplets", 2)]
 
+    def draw(ax, column, ylabel, linthresh=1.0):
+        for order, color, label, zorder in orders:
+            sub = d[d["order"] == order]
+            ax.scatter(sub["radius"], sub[column], color=color, label=label,
+                       zorder=zorder, alpha=0.7)
+        ax.axhline(0, color=GRAY, lw=2, linestyle="--", zorder=1)
+        # Linear within +-linthresh meV, logarithmic outside
+        ax.set_yscale("symlog", linthresh=linthresh)
+        ax.margins(y=0.15)   # padding above the top and below the bottom point
+        ax.set_xlabel("Cluster radius (Å)")
+        ax.set_ylabel(ylabel)
+        ax.grid(alpha=0.5)
+        ax.legend()
+
+    fig, ax = plt.subplots(1, 2, figsize=(14, 6))
+    draw(ax[0], "eci_mev", "ECI (meV)")
+    draw(ax[1], "weighted_mev", "ECI × multiplicity (meV)")
+
+    plt.tight_layout()
     plt.savefig(r'Des/cluster_expansion/eci_vs_radius.png', bbox_inches="tight", dpi=360)
+    plt.savefig(r'Des/cluster_expansion/eci_vs_radius.pdf', bbox_inches="tight")
     plt.show()
 
-def cutoff_sweep(cutoff_sets=None, seeds=(0, 1, 2)):
+def cutoff_sweep(cutoff_sets=None, seeds=(0, 1, 2), threshold_lambda=1e4):
     """Compare train/CV error and the 1NN pair ECI for different cutoffs."""
     if cutoff_sets is None:
         cutoff_sets = ([6.0, 5.0, 4.0], [7.0, 5.5, 4.5], [8.0, 6.0, 5.0],
@@ -497,7 +511,8 @@ def cutoff_sweep(cutoff_sets=None, seeds=(0, 1, 2)):
         for seed in seeds:
             opt = CrossValidationEstimator(
                 fit_data=sc.get_fit_data(key='mixing_energy'),
-                fit_method='ardr', seed=seed)
+                fit_method='ardr', seed=seed,
+                threshold_lambda=threshold_lambda)
             opt.validate()
             cv_rmses.append(opt.rmse_validation * RY_TO_MEV_CONV)
 
@@ -570,6 +585,13 @@ def cluster_pruning_sweep(lambda_sets=None, seeds=(0, 1, 2)):
     print(results.to_string(index=False, float_format=lambda x: f"{x:.2f}"))
     return results
 
+def order_sweep():
+    """Compare pairs only, pairs+triplets, and pairs+triplets+quadruplets at fixed radii."""
+    return cutoff_sweep(cutoff_sets=([6.5],
+                                     [6.5, 5.5],
+                                     [6.5, 5.5, 5.0]),
+                        seeds=range(10))
+
 def main():
     df = preprocess()
     cluster_expansion(df)
@@ -577,5 +599,5 @@ def main():
     
 
 if __name__ == "__main__":
-    main()
+    # main()
     plot_eci_results()

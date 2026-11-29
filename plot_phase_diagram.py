@@ -595,7 +595,53 @@ def vegard_law():
     fig.savefig("Vegard Law.pdf", bbox_inches="tight")
     plt.show()
 
+def energy_mag_plot():
+    fractions = [14.814814814, 22.22222, 25]   # at.% Al
+    RY_TO_MEV = 13605.693
+
+    df_all = pd.read_csv(DATA_PATH, on_bad_lines="warn", engine="python")
+
+    df_all["n_Fe"] = (
+        df_all["Chemical formula"].str.extract(r"Fe(\d+)")[0].astype(float)
+    )
+
+    fig, axes = plt.subplots(1, 3, figsize=(14, 5), layout="constrained", sharey=True)
+    for fraction, ax in zip(fractions, axes):
+        df = df_all[np.isclose(df_all["Al fraction"], fraction, atol=1e-3)]
+        df = df[df["Magnetisation (muB/cell)"].notna()]
+        
+        e = df["Formation energy (Ry)"] * RY_TO_MEV
+        energy_above_min = e - e.min()
+        mag_per_Fe = df["Magnetisation (muB/cell)"] / df["n_Fe"]
+
+        N = len(df)
+        r = np.corrcoef(energy_above_min, mag_per_Fe)[0, 1]
+        title = rf"{fraction:.1f} at.% Al, $r = {r:.2f}$ ($N = {N}$)"
+
+        ax.scatter(
+            energy_above_min, mag_per_Fe,
+            s=40, facecolor=YELLOW, edgecolor=RED, linewidth=1.8,
+            zorder=3, clip_on=False,
+        )
+        i_min = np.argmin(energy_above_min.to_numpy())
+        ax.scatter(
+            energy_above_min.iloc[i_min], mag_per_Fe.iloc[i_min],
+            s=160, facecolor="none", edgecolor="black", linewidth=1.5,
+            zorder=4, clip_on=False, label="Lowest energy",
+        )
+
+        ax.set_title(title)
+        ax.set_xlabel("Formation energy above minimum (meV/atom)")
+        ax.set_xlim(left=0)
+        ax.set_axisbelow(True)
+        ax.grid(alpha=0.5)
+
+    axes[0].set_ylabel(r"Magnetisation ($\mu_B$/Fe)")
+    axes[0].legend(loc="best", frameon=False)
+
+    fig.savefig("Energy-Mag.png", dpi=360, bbox_inches="tight")
+    fig.savefig("Energy-Mag.pdf", bbox_inches="tight")
+    plt.show()
+
 if __name__ == "__main__":
-    vegard_law()
-    phase_diagram()
-    phase_diagram_ce()
+    energy_mag_plot()
