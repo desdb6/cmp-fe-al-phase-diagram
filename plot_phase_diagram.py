@@ -629,3 +629,4 @@ def energy_mag_plot():
 
 if __name__ == "__main__":
     phase_diagram_ce()
+    vegard_law()
