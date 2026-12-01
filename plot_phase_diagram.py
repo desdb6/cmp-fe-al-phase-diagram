@@ -507,6 +507,12 @@ def vegard_law():
         for element, n in re.findall(r"([A-Z][a-z]?)(\d*)", formula):
             counts[element] = counts.get(element, 0) + (int(n) if n else 1)
         return counts
+
+    def formula_to_fraction(formula: str) -> dict:
+        if formula == "bcc-Fe":
+            return 0
+        counts = count_atoms(formula)
+        return counts["Al"] / (counts["Fe"] + counts["Al"]) * 100
     
     counts = df["Chemical formula"].apply(count_atoms)
     df["n_Fe"] = counts.apply(lambda c: c.get("Fe", 0))
@@ -518,6 +524,9 @@ def vegard_law():
     pure_volumes = get_equilibrium_volumes()
     df["Predicted volume per atom (Ang**3)"] = df["n_Fe"] * pure_volumes["Fe"] + df["n_Al"] * pure_volumes["Al"]
 
+    chemical_formulas = df["Chemical formula"].unique()
+    fit_mean_data = np.array([[formula_to_fraction(chemical_formula), df.loc[df['Chemical formula'] == chemical_formula, 'Volume per atom (Ang**3)'].mean()] for chemical_formula in chemical_formulas])
+
     x = np.linspace(0, 25, 100)
     # Vegard's law: V = intercept + slope * x   (x in % Al)
     vegard_slope = (pure_volumes["Al"] - pure_volumes["Fe"]) / 100
@@ -525,10 +534,10 @@ def vegard_law():
     v_vegard = vegard_slope * x + vegard_intercept
 
     # Linear fit
-    linreg_result = linregress(df["Al fraction"], df["Volume per atom (Ang**3)"])
+    linreg_result = linregress(fit_mean_data[:, 0], fit_mean_data[:, 1])
     v_fit = linreg_result.slope * x + linreg_result.intercept
 
-    n_points = len(df)
+    n_points = len(fit_mean_data[:, 0])
     dof = n_points - 2
 
     print("=" * 55)
@@ -553,9 +562,9 @@ def vegard_law():
     vegard_line, = ax.plot(x, v_vegard, color=BLUE, lw=2, zorder=1)
     fit_line, = ax.plot(x, v_fit, color=GRAY, linestyle="--", alpha=0.7, lw=2, zorder=1)
 
-    outer = ax.scatter(df["Al fraction"], df["Volume per atom (Ang**3)"],
+    outer = ax.scatter(fit_mean_data[:, 0], fit_mean_data[:, 1],
                        s=40, color=RED, zorder=2, clip_on=False)
-    inner = ax.scatter(df["Al fraction"], df["Volume per atom (Ang**3)"],
+    inner = ax.scatter(fit_mean_data[:, 0], fit_mean_data[:, 1],
                        s=10, color=YELLOW, zorder=3, clip_on=False)
 
     ax.set_xlim(0, 25)
@@ -628,5 +637,4 @@ def energy_mag_plot():
     plt.show()
 
 if __name__ == "__main__":
-    phase_diagram_ce()
     vegard_law()

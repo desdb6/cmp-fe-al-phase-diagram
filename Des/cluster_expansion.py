@@ -22,7 +22,7 @@ from ase import Atoms
 from ase.cell import Cell
 from ase.units import Ry
 from icet import ClusterSpace, StructureContainer, ClusterExpansion
-from trainstation import CrossValidationEstimator
+from trainstation import CrossValidationEstimator, Optimizer
 from icet.tools.structure_mapping import map_structure_to_reference
 from pymatgen.analysis.structure_matcher import StructureMatcher
 from pymatgen.io.ase import AseAtomsAdaptor
@@ -226,6 +226,7 @@ def cluster_expansion(df: pd.DataFrame):
         cluster_space=cs, parameters=opt.parameters, metadata=opt.summary)
     print(ce)
     ce.write(r'Des/cluster_expansion/fitted_parameters.ce')
+    return sc
 
 
 def check_prediction(df):
@@ -592,6 +593,20 @@ def order_sweep():
                                      [6.5, 5.5, 5.0]),
                         seeds=range(10))
 
+def calculate_loocv(sc, property_key="mixing_energy",
+                    fit_method="ardr", threshold_lambda=1e4):
+    """Leave-one-out CV. Returns (CV² in Ry², CV RMSE in Ry, per-structure errors in Ry)."""
+    A, y = sc.get_fit_data(key=property_key)
+    errors = np.empty(len(y))
+    for i in range(len(y)):
+        keep = np.arange(len(y)) != i
+        opt = Optimizer((A[keep], y[keep]), fit_method=fit_method,
+                        threshold_lambda=threshold_lambda)
+        opt.train()
+        errors[i] = A[i] @ opt.parameters - y[i]
+    cv_squared = np.mean(errors ** 2)
+    return cv_squared, np.sqrt(cv_squared), errors
+
 def main():
     df = preprocess()
     cluster_expansion(df)
@@ -599,5 +614,12 @@ def main():
     
 
 if __name__ == "__main__":
-    # main()
-    plot_eci_results()
+    df = preprocess()
+    sc = cluster_expansion(df)
+    cv2, cv_rmse, errs = calculate_loocv(sc)          # use the same lambda as your final fit
+    print(f"LOO-CV RMSE: {cv_rmse * RY_TO_MEV_CONV:.2f} meV")
+
+    # which structures are hardest to predict?
+    labels = [Path(p).name for p in df["Cif path"]]    # same order as sc
+    for i in np.argsort(np.abs(errs))[::-1][:5]:
+        print(labels[i], f"{errs[i] * RY_TO_MEV_CONV:+.2f} meV")

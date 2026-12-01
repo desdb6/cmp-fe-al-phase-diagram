@@ -1,0 +1,130 @@
+\subsection{Ronan}
+
+I looked at Fe21Al6 row, with C2\_m (index 10) on the convex hull as a focus. Some things that I noticed:
+\begin{enumerate}
+    \item The initial structure was far away from the equilibrium volume (first pressure: $P=-93.2$ kbar which is strongly contracting). The cell shrunk by about 6.08\% (starting: 344.25 Å$^3$, ending: 323.32 Å$^3$.
+    \item Non isotropic shrinking. Celvector 1 and 2 shrink by 2.4\%, while 3 shrinks by only 1.0\%. (the angles also change slightly, they all start from the typical 109.47$^{\circ}$, but alpha changes to 109.27$^{\circ}$, while beta and gamma change to 109.70$^{\circ}$. The BCC character is kept but slightly deformed.
+    \item The atoms themself move very little, individual atomic displacement are in the range of 0.06-0.08 Å.The main part of the relaxation is thus the contracting of the cell.
+    \item The total magnetisation is 45.98 $\mu$B/cel, the absolute 50.08 $\mu$B/cel. The magnetic moment of the Fe atoms is around 2.22-2.31 $\mu$B, while the magnetic moments of the Al, are -0.085 $\mu$B. The structure is thus still strongly ferromagnetic. 
+\end{enumerate}
+
+Why this one is better than the others. The atomic positions are shown in figure \ref{fig:C2overmC} . It's clear that every Al is surrounded by 6 Fe atoms on the side. Along the c direction the Al are actually paired together, as shown in figure \ref{fig:C2overmside}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Figures/C2overm.png}
+    \caption{C2\_m Fe21Al6 structure, viewed along the c direction. }
+    \label{fig:C2overmC}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Figures/C2overmside.png}
+    \caption{C2\_m Fe21Al6 structure }
+    \label{fig:C2overmside}
+\end{figure}
+
+It is an identical structure to the R3m Fe21Al6, figures . C2/m is thus likely a symmetry-lowered, energetically favourable distortion of R3m. However, a difference is still present. In the initial C2/m configuration, the centres of all three Al pairs lie in the same fractional-z plane, at approximately $z=1/6$. In R3m, two pair centres lie in that plane, while the third is displaced into the neighbouring periodic layer. C2/m therefore has a more uniform arrangement of the three dimers along the crystallographic stacking direction.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Figures/R3mC.png}
+    \caption{R3m Fe21Al6, viewed along the c direction.}
+    \label{fig:R3mC}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Figures/R3mside.png}
+    \caption{R3m Fe21Al6}
+    \label{fig:R3mside}
+\end{figure}
+
+Final conclusions with full analysis of all the structures of Fe21Al6 (almost all out files were available but not all).
+
+The following table compares the formation energies, magnetic properties and relaxed cell volumes of the investigated structures. Energy differences are calculated relative to C2/m.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Structure & $\Delta E$ & $M$ & $\bar m_{\mathrm{Fe}}$ & $V$ \\
+ & (meV/atom) & ($\mu_B$/cell) & ($\mu_B$) & ($\mathrm{\AA}^3$) \\
+\midrule
+C2/m       & 0.00  & 45.98 & 2.262 & 323.323 \\
+R3m        & 2.14  & --    & --    & --      \\
+Im-3m      & 2.48  & 45.30 & 2.232 & 323.187 \\
+Cm (100)   & 9.26  & 44.51 & 2.189 & 321.776 \\
+Cm (101)   & 14.88 & --    & --    & --      \\
+C2         & 14.90 & 45.11 & 2.219 & 322.282 \\
+Cm (111)   & 29.72 & --    & --    & --      \\
+I4/mmm     & 74.69 & 44.53 & 2.190 & 323.482 \\
+\bottomrule
+\end{tabular}
+\caption{Relative formation energies, total magnetisation, average Fe magnetic moment integrated inside atomic spheres, and relaxed cell volumes. Missing values indicate unavailable calculations.}
+\end{table}
+
+Main points (summary by chat): 
+
+\begin{itemize}
+
+    \item \textbf{Ground-state stability:} C2/m has the lowest formation energy among the investigated configurations. Extensive structural searches and the cluster expansion independently support its identification as the predicted ground state at 0 K and 22.22 at.\% Al.
+
+    \item \textbf{Chemical ordering:} The low-energy structures exhibit relatively limited Al--Al coordination. C2/m has three isolated first-neighbour Al--Al pairs, with each Al surrounded by seven Fe atoms and one Al atom. Structures with more extensive Al clustering, particularly I4/mmm, have substantially higher formation energies. However, Im-3m also has a low energy despite having no first-neighbour Al--Al contacts. Therefore, avoiding Al--Al neighbours alone does not explain the stability.
+
+    \item \textbf{Magnetic properties:} C2/m has the highest total magnetisation and average Fe magnetic moment among the structures for which magnetic data are available. Furthermore, the local Fe magnetic moment generally decreases with increasing Al coordination. These observations suggest that magnetism contributes favourably to C2/m stability, although its individual energetic contribution has not been quantified.
+
+    \item \textbf{Structural relaxation and symmetry:} An important possible explanation for the additional stability of C2/m is its greater structural freedom. Its lower symmetry allows more independent atomic displacements and lattice distortions than higher-symmetry structures, provided that these symmetries are retained as constraints during relaxation. This may allow the structure to reach a lower-energy minimum. The close similarity in relaxed cell volumes indicates that volume reduction alone does not explain the energy differences.
+
+    \item \textbf{Comparison with R3m and Im-3m:} C2/m is only approximately 2.1--2.5 meV/atom lower in energy than these two structures. Its advantage may therefore result from relatively small additional atomic and lattice relaxations, rather than a fundamentally different chemical ordering pattern.
+    \item \textbf{Finite-temperature stability:} The present calculations establish the energetic ordering at 0 K. The relative stability at finite temperature cannot be determined without considering configurational, vibrational and magnetic entropy.
+\end{itemize}
+
+Literature to support the observations:
+
+The importance of magnetism and structural relaxation in Fe--Al ordering has been demonstrated by Bose et al. \cite{bose1997}. They found that the tendency towards D0$_3$ secondary ordering is particularly strong in the ferromagnetic model, while lattice relaxation, charge transfer and alloy volume also influence the ordering energetics.
+
+Mihalikova et al. \cite{mihalikova2018} investigated different Al distributions in Fe-rich BCC Fe--Al using first-principles calculations. Their results demonstrate the importance of Al--Al coordination for formation energies and the dependence of local Fe magnetic moments on the chemical environment.
+
+The importance of allowing symmetry-breaking distortions during structural optimisation is also discussed by Lenz et al. \cite{lenz2019}. Symmetry constraints can prevent certain lower-symmetry distortions from being accessed during geometry relaxation.
+
+
+
+\subsection{Wodan, Fe6Al2$\_$0$\_$P4/mmm}
+The structure on the convex hull that I studied was Fe6Al2, with a P4/mmm space (index 0). When doing this calculation, another .cif file was made that had a different volume than the original .cif file(the file made by Des) to be a smaller. This way I hoped the vc-relax calculation would finish faster. I ran another calculation with the unscaled .cif file to check if the results would be similar (they were). The volumes of the scaled, unscaled and relaxed structures can be found in table \ref{tab:step5wodan/Fe6Al2_volumes}. 
+
+\begin{table}[H]
+\centering
+\caption{Cell volumes of the Fe$_6$Al$_2$ ($P4/mmm$) structures. $a_\mathrm{bcc}$ is the equivalent bcc lattice parameter $(2V_\mathrm{atom})^{1/3}$. $\Delta V$ is taken with respect to the \texttt{vc-relax} result. The number of nearest neighbours (NN) shows the transformation from bcc to a nearly close-packed (fcc-like) structure during the relaxation.}
+\label{tab:step5wodan/Fe6Al2_volumes}
+\begin{tabular}{lccccc}
+\toprule
+Structure & $V$ (\AA$^3$/cell) & $V$ (\AA$^3$/atom) & $a_\mathrm{bcc}$ (\AA) & $\Delta V$ (\%) & NN \\
+\midrule
+Original CIF (unscaled)         & 103.10 & 12.888 & 2.954 & $+6.09$ & 8 (bcc) \\
+Scaled (start of \texttt{vc-relax}) & 95.55  & 11.944 & 2.880 & $-1.68$ & 8 (bcc) \\
+Relaxed (\texttt{vc-relax})     & 97.19  & 12.148 & 2.896 & 0       & 12 (fcc-like) \\
+Birch--Murnaghan $V_0$          & 97.32  & 12.165 & 2.898 & $+0.14$ & 12 (fcc-like) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+When analyzing the new structure, the following things can be noticed:
+
+\begin{enumerate}
+    \item The initial structure's volume ($V = 103.10 $ $\AA^3$/cell) from the unscaled .cif file was was about 6 \% higher than the equillibrium volume ($V = 97.23$ $ \AA^3$/cell) that the final structure from the vc-relax calculation has. The initial structure also experienced an initial pressure of: $P=-105,7$ kbar. 
+    
+    \item The total volume of the structure seems to have decreased, while the cell vectors became slightly longer. This happens for the structures for both of the .cif files (for the scaled and unscaled starting structure). In the unscaled .cif file, the celvectors were equal to: $a=b=c=  5.116349284236325 $ $\AA$. The celvectors of the relaxed structure were equal to: $a=b=c=  5.1496 $ $\AA$. The length of the celvectors has increased with about 0.65 \% after the vc-relax calculation. The angles of the starting structure were given by: $\alpha = \beta = \gamma = 109.47°$. The angles of the relax structure were quite different, the found values were: $\alpha =90.81°$,$\beta = \gamma = 119.54°$. The angles change very strongly. This structure does not seem to retain the bcc character after the vc-relax calculation. 
+    %The bcc character does not seem to be kept for this structure.
+    The resulting cell vectors and angles were different for the vc-relax calculation with the scaled structure. The final values for this case were given by: $a=b=c=5.1427$ $\AA$, while the angles were given by: $\alpha =91.24°$,$\beta = \gamma = 119.29°$. While the values are a bit different, the results are essentially still the same.
+
+    \item Claude suggestie: The deformation of the cell is strongly anisotropic, and the bcc character is \emph{not} preserved. In the 8-atom cell used in the calculation the three vectors remain equal in length and grow slightly (from 5.116~\AA\ to 5.150~\AA, $+0.65\%$). The angles, however, change strongly: from $\alpha=\beta=\gamma=109.47^\circ$ (bcc) to $\alpha=90.81^\circ$ and $\beta=\gamma=119.54^\circ$. The volume reduction therefore comes entirely from the change in angles. This is clearer in the conventional tetragonal cell (one Fe$_3$Al unit, all angles $90^\circ$): $a=b$ shrinks by 12.2\% (4.178 $\rightarrow$ 3.667~\AA) while $c$ grows by 22.4\% (2.954 $\rightarrow$ 3.616~\AA), so $c/a$ goes from $1/\sqrt{2}=0.707$ (bcc) to $0.986$ (almost cubic, fcc). This is a Bain transformation. The number of nearest neighbours of each atom increases from 8 to 12, and the relaxed structure is (slightly tetragonally distorted) L1$_2$ Fe$_3$Al. In contrast, the Fe$_{21}$Al$_6$ structure analysed by Ronan stays bcc.
+
+    \item The atoms of the final structure seemingly haven't moved at all compared as a result of the vc-relax calculation (at least when you look at the fractional coordinates). The relaxation really only seems to be the affect the shape of the structure in this case. 
+
+    \item After the relaxation for unscaled .cif file, the total magnetization is equal to $13.79\mu $ $B$/cell and the absolute magnetization is equal to $14.83$ $\mu B$/cell. The magnetic moments of the Fe atoms are around 2.348 $\mu B$, while the magnetic moments of the Al atoms are $-0,103 \mu B$. The resulting structure is strongly ferromagnetic. 
+
+    \item Claude suggestie: The total magnetisation is 13.79~$\mu_B$/cell and the absolute magnetisation 14.83~$\mu_B$/cell. The magnetisation increased during the relaxation (from 13.21~$\mu_B$/cell in the first scf step). The Fe moments are 2.35--2.36~$\mu_B$ and the Al atoms carry a small antiparallel moment of $-0.10~\mu_B$, so the structure is strongly ferromagnetic. The average moment per Fe atom (2.30~$\mu_B$) is higher than in Fe$_{21}$Al$_6$ (about 2.19~$\mu_B$) and in bcc Fe (2.13~$\mu_B$). This fits with the larger volume per atom (12.15~\AA$^3$) and with the fact that every Al is surrounded by Fe only, so no Fe atom has more than 4 Al neighbours.
+    
+\end{enumerate}
