@@ -23,8 +23,8 @@ LABELS = [
     r"$\mathrm{Fe (BCC)}$" "\n" r"$Im\bar{3}m$",
     r"$\mathrm{Fe_{23}Al_4}$" "\n" r"$I\bar{4}3m$",
     r"$\mathrm{Fe_{21}Al_6}$" "\n" r"$C2/m$",
-    r"$\mathrm{Fe_6Al_2}$" "\n" r"$P4/mmm$ $(L1_2)$",
-    r"$\mathrm{Fe_6Al_2}$" "\n" r"$Fm\bar{3}m$ $(D0_3)$",
+    r"$\mathrm{Fe_3Al}$" "\n" r"$P4/mmm$ $(L1_2)$",
+    r"$\mathrm{Fe_3Al}$" "\n" r"$Fm\bar{3}m$ $(D0_3)$",
 ]
 
 def n_atoms_from_formula(formula):
