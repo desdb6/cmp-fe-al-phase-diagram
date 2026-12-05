@@ -1,0 +1,47 @@
+&CONTROL
+   calculation   = 'vc-relax'
+   prefix        = 'bccFe'
+   outdir        = './tmp'
+   pseudo_dir    = '/scratch/antwerpen/213/vsc21316/Pseudopotentials'
+   tstress       = .true.
+   tprnfor       = .true.
+   etot_conv_thr = 1d-5
+   forc_conv_thr = 5d-4
+   disk_io       = 'low'
+/
+&SYSTEM
+   ibrav         = 1
+   celldm(1)     = 5.4187023769
+   nat           = 2
+   ntyp          = 1
+   ecutwfc       = 120.0
+   ecutrho       = 800.0
+   occupations   = 'smearing'
+   smearing      = 'mv'
+   degauss       = 0.02
+   nspin         = 2
+   starting_magnetization(1) = 0.2
+/
+&ELECTRONS
+   conv_thr      = 1d-8
+   mixing_beta   = 0.3
+   electron_maxstep = 200
+/
+&IONS
+   ion_dynamics  = 'bfgs'
+/
+&CELL
+   cell_dynamics  = 'bfgs'
+   press          = -74.0
+   press_conv_thr = 0.5
+   cell_dofree    = 'ibrav'
+/
+ATOMIC_SPECIES
+Fe  55.845  Fe.paw.pbe.z_16.ld1.psl.v0.2.1
+
+ATOMIC_POSITIONS crystal
+Fe  0.0  0.0  0.0
+Fe  0.5  0.5  0.5
+
+K_POINTS automatic
+12 12 12  0 0 0
