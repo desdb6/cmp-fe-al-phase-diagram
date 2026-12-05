@@ -44,7 +44,8 @@ for folder_path, ax, label in zip(FOLDER_PATHS, axes[0, :], LABELS):
     ax.set_title(label)
 
 FALLBACK_N_ATOMS = {"bccFe": 2}
-MAG_OVERRIDE = {"bccFe": 4.29}
+#MAG_OVERRIDE = {"bccFe": 4.29}
+MAG_OVERRIDE = {}
 
 
 for i, (folder_path, ax) in enumerate(zip(FOLDER_PATHS, axes[1, :])):
