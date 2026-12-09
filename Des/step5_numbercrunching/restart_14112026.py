@@ -2,8 +2,8 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from crystal_builder import *
-from calculations import *
+from src.crystal_builder import *
+from src.calculations import *
 
 OLD_DIRS = [
     "/home/des/cmp-fe-al-phase-diagram/Des/step5_numbercrunching/conventional/2x2x2/4Al/Fe12Al4_01_P4_mmm_m12",

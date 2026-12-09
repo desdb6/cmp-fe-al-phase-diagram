@@ -14,10 +14,13 @@ import sys
 sys.stdout.reconfigure(line_buffering=True)
 
 import numpy as np
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from utils import *
-from calculations import run_calculation, VC_RELAX_SETTINGS_HIGH, VC_RELAX_SETTINGS_LOW, SCF_SETTINGS_HIGH, SCF_SETTINGS_LOW, SCF_SETTINGS_LOWER
-from crystal_builder import read_cif
+from src.utils import *
+from src.calculations import run_calculation, VC_RELAX_SETTINGS_HIGH, VC_RELAX_SETTINGS_LOW, SCF_SETTINGS_HIGH, SCF_SETTINGS_LOW, SCF_SETTINGS_LOWER
+from src.crystal_builder import read_cif
 from dataclasses import replace
 
 # Parse input cif and output folder

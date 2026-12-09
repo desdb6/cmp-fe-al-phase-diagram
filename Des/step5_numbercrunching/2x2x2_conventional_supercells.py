@@ -2,8 +2,8 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from crystal_builder import *
-from calculations import *
+from src.crystal_builder import *
+from src.calculations import *
 
 # Fe15AL
 structure = supercell_conventional_one_al(2, vol=15*V_PER_ATOM_FE + V_PER_ATOM_AL)

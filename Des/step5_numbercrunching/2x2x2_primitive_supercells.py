@@ -2,8 +2,8 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from crystal_builder import *
-from calculations import *
+from src.crystal_builder import *
+from src.calculations import *
 
 # Fe3Al
 # P4_mmm_structure = read_cif(r"/home/des/cmp-fe-al-phase-diagram/CIF Files/primitive_supercells/2x2x2/2Al/Fe6Al2_0_P4_mmm_m12.cif")

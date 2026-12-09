@@ -8,8 +8,8 @@ import matplotlib.image as mpimg
 from matplotlib.ticker import MaxNLocator, FormatStrFormatter
 import numpy as np
 import pandas as pd
-from calculations import EoSfit
-from utils import RY_TO_MEV_CONV
+from src.calculations import EoSfit
+from src.utils import RY_TO_MEV_CONV
 
 FOLDER_PATHS = [
     Path(r"CIF Files\hull_structures\bccFe"),

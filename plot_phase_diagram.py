@@ -13,8 +13,8 @@ mpl.rcParams["animation.ffmpeg_path"] = imageio_ffmpeg.get_ffmpeg_exe()
 from scipy.stats import linregress
 from scipy.spatial import ConvexHull
 
-from Des.cluster_expansion import list_all_energies, find_cif
-from Des.utils import get_equilibrium_volumes
+from src.cluster_expansion import list_all_energies, find_cif
+from src.utils import get_equilibrium_volumes
 
 DATA_PATH = "phase_diagram_data.csv"
 

@@ -15,10 +15,12 @@ import pandas as pd
 
 from ase.calculators.espresso import Espresso, EspressoProfile
 from ase.eos import EquationOfState
-
-from parsers import *
-from utils import *
-from crystal_builder import *
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src.parsers import *
+from src.utils import *
+from src.crystal_builder import *
 
 # Pseudopotential paths
 PSEUDO_DIR = str(PROJECT_ROOT / "Pseudopotentials")

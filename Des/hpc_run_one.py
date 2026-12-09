@@ -11,9 +11,9 @@ from datetime import datetime
 import sys
 sys.stdout.reconfigure(line_buffering=True)
 
-from utils import *
-from calculations import run_calculation, VC_RELAX_SETTINGS_HIGH, VC_RELAX_SETTINGS_LOW
-from crystal_builder import read_cif
+from src.utils import *
+from src.calculations import run_calculation, VC_RELAX_SETTINGS_HIGH, VC_RELAX_SETTINGS_LOW
+from src.crystal_builder import read_cif
 
 # Parse input cif and output folder
 parser = argparse.ArgumentParser(

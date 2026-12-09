@@ -9,7 +9,7 @@ from ase.io import read
 from ase.units import GPa
 from ase.calculators.espresso import Espresso, EspressoProfile
 
-from utils import *
+from src.utils import *
 
 CIF = "CIF Files/Fe7Al-structure.cif"          # adjust to the provided file name
 PSEUDO_DIR = "/home/des/cmp-fe-al-phase-diagram/Pseudopotentials"

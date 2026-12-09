@@ -35,14 +35,14 @@ BLUE = "#0084FF"
 GRAY = "#4D4D4D"
 
 try:
-    from Des.utils import *
+    from src.utils import *
 except ModuleNotFoundError:
-    from utils import *
+    from src.utils import *
 
 try:
-    from Des.crystal_builder import *
+    from src.crystal_builder import *
 except ModuleNotFoundError:
-    from crystal_builder import *
+    from src.crystal_builder import *
 
 ROOT = Path(__file__).resolve().parent.parent   # project root (this file lives in Des/)
 CSV_PATH = ROOT / "phase_diagram_data.csv"
