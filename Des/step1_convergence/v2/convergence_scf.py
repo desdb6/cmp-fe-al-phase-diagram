@@ -12,7 +12,7 @@ from ase.io import read
 from ase.units import GPa
 from ase.calculators.espresso import Espresso, EspressoProfile
 
-from utils import *
+from src.utils import *
 
 PSEUDO_DIR = "/home/des/cmp-fe-al-phase-diagram/Pseudopotentials"
 PSEUDOS = {"Fe": "Fe.paw.pbe.z_16.ld1.psl.v0.2.1",

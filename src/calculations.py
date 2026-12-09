@@ -15,10 +15,12 @@ import pandas as pd
 
 from ase.calculators.espresso import Espresso, EspressoProfile
 from ase.eos import EquationOfState
-
-from parsers import *
-from utils import *
-from crystal_builder import *
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src.parsers import *
+from src.utils import *
+from src.crystal_builder import *
 
 # Pseudopotential paths
 PSEUDO_DIR = str(PROJECT_ROOT / "Pseudopotentials")
@@ -188,7 +190,7 @@ class EoSfit:
         self.results.to_csv(self.output_path / "eos_results.csv", index=False)
 
     def plot(self, eos="birchmurnaghan", ax=None, formation_energy=None, legend=True,
-            n_atoms=None, magnetization=None):
+            n_atoms=None, n_fe=None, magnetization=None):
         """Plot data and fit. n_atoms (int) and magnetization (muB/cell) are optional
         and switch the title to per-atom values."""
         translation_dict = {
@@ -230,10 +232,10 @@ class EoSfit:
         title = ",  ".join(line1)
 
         if magnetization is not None:
-            if n_atoms is None:
+            if n_fe is None:
                 title += "\n" + rf"$M$ = {magnetization:.2f} $\mu_B$/cell"
             else:
-                title += "\n" + rf"$M$ = {magnetization / n_atoms:.2f} $\mu_B$/atom"
+                title += "\n" + rf"$M$ = {magnetization / n_fe:.2f} $\mu_B$/Fe"
         ax.set_title(title, fontsize=8)
         
 def parse_qe_settings(structure: Atoms, settings: QESettings, calc_dir: str) -> Espresso:

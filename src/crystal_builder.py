@@ -31,11 +31,13 @@ from ase.build import bulk
 from ase.io import write, read
 import spglib
 from math import comb
-
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 try:
-    from Des.utils import *   # when imported from the project root
+    from src.utils import *   # when imported from the project root
 except ModuleNotFoundError:
-    from utils import *       # when run directly from inside Des/
+    from src.utils import *       # when run directly from inside Des/
 
 def write_cif(atoms: Atoms, path: str) -> None:
     """Generate a cif file from an Atoms object."""

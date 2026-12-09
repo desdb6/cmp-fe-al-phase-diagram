@@ -11,7 +11,7 @@ from ase.io import read
 from ase.units import GPa
 from ase.calculators.espresso import Espresso, EspressoProfile
 
-from utils import *
+from src.utils import *
 from convergence_scf import single_sfc
 
 KMESH = (5, 5, 5)

@@ -4,8 +4,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import spglib
 
-from crystal_builder import *
-from utils import *
+from src.crystal_builder import *
+from src.utils import *
 
 def structure_to_cell(structure):
     """Convert an ASE Atoms object to the (lattice, positions, numbers) tuple spglib expects. (Claude)"""

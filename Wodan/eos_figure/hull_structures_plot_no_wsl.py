@@ -47,6 +47,7 @@ FALLBACK_N_ATOMS = {"bccFe": 2}
 #MAG_OVERRIDE = {"bccFe": 4.29}
 MAG_OVERRIDE = {}
 
+
 for i, (folder_path, ax) in enumerate(zip(FOLDER_PATHS, axes[1, :])):
     data_path = folder_path / "ev_curve.csv"
     if not data_path.is_file():

@@ -9,8 +9,10 @@ import os
 from ase.io import read
 from ase import Atoms
 import spglib
-
-from utils import *
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src.utils import *
 
 def read_total_magnetization(calc_dir):
     """

@@ -1,15 +1,20 @@
 import re
+import os
 import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.artist import Artist
 from matplotlib.offsetbox import TextArea, HPacker, VPacker, AnnotationBbox
 from matplotlib.legend_handler import HandlerTuple
+from matplotlib.animation import FuncAnimation, FFMpegWriter, PillowWriter
+import matplotlib as mpl
+import imageio_ffmpeg
+mpl.rcParams["animation.ffmpeg_path"] = imageio_ffmpeg.get_ffmpeg_exe()
 from scipy.stats import linregress
 from scipy.spatial import ConvexHull
 
-from Des.cluster_expansion import list_all_energies, find_cif
-from Des.utils import get_equilibrium_volumes
+from src.cluster_expansion import list_all_energies, find_cif
+from src.utils import get_equilibrium_volumes
 
 DATA_PATH = "phase_diagram_data.csv"
 
@@ -247,16 +252,25 @@ def place_labels(fig, ax, df, make_box, hull, legend=None,
         ax.add_artist(ab)
         boxes = np.vstack([boxes, [x0, y0, x1, y1]])
 
-def phase_diagram(labels="near hull and lowest", show_extra=False, near_hull_mev=4.0):
-    """labels: 'all' or 'hull' (only hull vertices).
-    show_extra: also show the 'Additional label' and the date under each label."""
+def phase_diagram(labels="near hull and lowest", show_extra=False, near_hull_mev=4.0,
+                  n_points=None, fig=None, ax=None, seed=42, save_path=None):
     df = pd.read_csv(DATA_PATH)
-    df = df[df["Include in plot"] == True].reset_index(drop=True)
+    df = df[df["Include in plot"] == True]
     df["Formation energy (meV)"] = df["Formation energy (Ry)"] * RY_TO_MEV
+
+    ymin = df["Formation energy (meV)"].min()      # from the full data, so the axis stays fixed
+
+    if n_points is not None:
+        df = df.sample(frac=1, random_state=seed)  # same shuffle in every frame
+        df = df.iloc[:n_points]
+    df = df.reset_index(drop=True)
 
     spin_polarized_df = df[df["Spin polarized"] == True]
 
-    fig, ax = plt.subplots(figsize=(14, 5.5))
+    if ax is None:
+        fig, ax = plt.subplots(figsize=(14, 5.5))
+    else:
+        ax.clear()    
 
     outer = ax.scatter(
         x=spin_polarized_df["Al fraction"],
@@ -309,8 +323,11 @@ def phase_diagram(labels="near hull and lowest", show_extra=False, near_hull_mev
 
     # Limits, axes (must be final before placing labels)
     ax.set_xlim(0, 25)
-    ax.margins(y=0.1)
-    ax.set_ylim(top=0)
+    if n_points is not None:
+        ax.set_ylim(ymin * 1.1, 0)                 # same y-range in every frame
+    else:
+        ax.margins(y=0.1)
+        ax.set_ylim(top=0)
     ax.tick_params(top=True, labeltop=True, bottom=False, labelbottom=False)
     ax.tick_params(left=True, labelleft=True, right=False, labelright=False)
     ax.set_xlabel("% Al", fontsize=12)
@@ -361,9 +378,14 @@ def phase_diagram(labels="near hull and lowest", show_extra=False, near_hull_mev
         legend=leg,
         obstacle_df=df
     )
-
-    plt.savefig("Phase Diagram.png", dpi=360)
-    fig.savefig("Phase Diagram.pdf", bbox_inches="tight")
+    # if n_points is not None:
+    #     return
+    if save_path==None:
+        plt.savefig("Phase Diagram.png", dpi=360)
+        fig.savefig("Phase Diagram.pdf", bbox_inches="tight")
+    else:
+        plt.savefig(save_path + ".png", dpi=360)
+        fig.savefig(save_path + ".pdf", bbox_inches="tight")
     plt.show()
 
 def phase_diagram_ce():
@@ -637,4 +659,5 @@ def energy_mag_plot():
     plt.show()
 
 if __name__ == "__main__":
-    vegard_law()
+    phase_diagram(labels="hull", n_points=1, save_path="one_point")
+    
