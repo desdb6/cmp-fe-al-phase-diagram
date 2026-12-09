@@ -8,6 +8,7 @@ We compute formation energies of Fe–Al structures with DFT, fit a cluster expa
 | **Authors** | Des De Borger, Ronan Van den Berghe, Wodan de Laat |
 | **Course project** | Computational Material Physics, Project 1: Fe–Al |
 | **Submitted** | 6 December 2026 |
+| **Project video** | [Video link](https://www.compmatphys.org/topics/w12-gallery-of-project-results-2026/) |
 | **License** | MIT |
 
 ## Overview
